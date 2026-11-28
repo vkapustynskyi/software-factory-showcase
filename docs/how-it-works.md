@@ -111,7 +111,9 @@ and the factory checks the result: no conflict markers, the base in the history,
 again on the whole change.
 
 The bot then pushes and opens the PR as a **draft**, because the factory is still working on it.
-Failed CI goes back to the agent with the job logs.
+Failed CI goes back to the agent with the job logs. Only the newest run of each check counts: when
+a check runs again on the same commit (for example after the PR description was edited) and
+passes, its earlier failure no longer holds the PR back.
 
 ## 7. Hand-off
 

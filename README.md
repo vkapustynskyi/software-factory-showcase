@@ -88,8 +88,10 @@ More in [Results](docs/results.md).
 
 ## Status
 
-Version 0.1. It runs unattended as a service on Linux (systemd) and Windows (Task Scheduler), with
-health alerts and daily backups. Container isolation works with Docker or Podman on Linux and
+Version 0.1.1. It runs unattended as a service on Linux (systemd) and Windows (Task Scheduler),
+with health alerts and daily backups. What changed in 0.1.1: a per-project cap on parallel work
+(see [Running it](docs/running-it.md#parallel-work)), and two fixes, for CI checks that ran again on
+the same commit and for a console window on Windows. Container isolation works with Docker or Podman on Linux and
 Windows. macOS isn't supported in container mode. Known limits are listed in
 [Results](docs/results.md#known-limits).
 

@@ -90,7 +90,7 @@ reviews vary between runs.
 
 ## Known limits
 
-What version 0.1 doesn't do yet:
+What version 0.1.1 doesn't do yet:
 
 - Verify runs the project's tests, but not the spec's own validation commands.
 - Sending CI failures back to the implement agent is built and tested, but not yet proven on a live

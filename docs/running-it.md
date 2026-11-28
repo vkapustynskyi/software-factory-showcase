@@ -25,10 +25,16 @@ container image), the bot account, limits, and measuring assumptions.
 
 - At most N **work units** run at once (5 by default), counted across all projects and processes.
   A unit is one step on one item, such as triage, or implement through review and test.
+- Each project can also have a cap, so one busy project can't take every slot: for example 12 units
+  in total and at most 4 of one project. Every unit runs in a container with the project's build,
+  so the limits are set by the memory the container runtime has, not by how much work waits.
 - An item waiting for CI or a human holds no slot.
 - Each poll cycle starts work in free slots and doesn't wait for it, so a long implementation
   doesn't hold up a quick triage on another project.
-- Commands run by hand queue when every slot is taken. A small daemon starts them in order.
+- Commands run by hand queue when no slot is free for their project. A small daemon starts them in
+  order; a task whose project is at its cap waits without holding back other projects. When work
+  has to wait, the factory says why: every slot taken, the project at its cap, or queued work
+  first.
 - File locks keep one item from being worked on twice, serialize git operations on one repository,
   and allow one poller per data folder. A crashed process never leaves a lock behind.
 
@@ -37,7 +43,8 @@ container image), the bot account, limits, and measuring assumptions.
 The factory runs as a service from a pinned install (a release tag, not a development checkout):
 - **Linux:** systemd user units for the poller and for a health check every 10 minutes.
 - **Windows:** two Task Scheduler tasks, run headless, with a wrapper that restarts the poller and
-  a repeating trigger that restarts the wrapper.
+  a repeating trigger that restarts the wrapper. Background processes the factory starts (the queue
+  daemon and queued tasks) run without a window, so closing a stray terminal can't kill them.
 
 Upgrading means installing the new tag and restarting. Items resume from the factory's database,
 so a restart loses nothing.
