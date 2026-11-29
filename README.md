@@ -65,17 +65,20 @@ triage comments, spec questions and hand-offs from a demo project.
 
 ## Results so far
 
-From the factory's own records, over one week in which it mostly worked on its own codebase:
+From the factory's weekly report for November 22–29, 2026: one week on four codebases at once,
+its own (Python) and three pilot projects (an Angular front end, a Java / Spring Boot back end, and
+a new Python web app built from an empty repository):
 
 | | |
 |---|---|
-| Pull requests shipped (merged) | 19 |
-| Agent cost per merged PR | $5.94 (API-equivalent, over the item's life) |
-| Median time from request to PR ready for review | 31 minutes |
-| Median time from request to merge | 2.2 hours |
-| Human touches per item (answers, approvals, change requests, merges) | 2.7 |
-| Items that needed only the merge | 21% |
-| Task-compliance judge: PRs that met the request | 22 of 27 |
+| Pull requests shipped (merged) | 108 |
+| Agent cost per merged PR | $3.58 (API-equivalent, over the item's life) |
+| Median time from request to PR ready for review | 30 minutes |
+| Median time from request to merge | 57 minutes |
+| Human touches per item (answers, approvals, change requests, merges) | 2.4 |
+| Items that needed only the merge | 20% |
+| Task-compliance judge: PRs that met the request | 101 of 133 judgements (76%) |
+| Estimated people cost against agent cost | about 11 to 1 ($4,531 against $395) |
 
 On the demo project, a small Java service:
 - Easy bugs were fixed in about 40 seconds for $0.22–$0.48 per run.
@@ -88,12 +91,12 @@ More in [Results](docs/results.md).
 
 ## Status
 
-Version 0.1.1. It runs unattended as a service on Linux (systemd) and Windows (Task Scheduler),
-with health alerts and daily backups. What changed in 0.1.1: a per-project cap on parallel work
-(see [Running it](docs/running-it.md#parallel-work)), and two fixes, for CI checks that ran again on
-the same commit and for a console window on Windows. Container isolation works with Docker or Podman on Linux and
-Windows. macOS isn't supported in container mode. Known limits are listed in
-[Results](docs/results.md#known-limits).
+Version 0.1.2. It runs unattended as a service on Linux (systemd) and Windows (Task Scheduler),
+with health alerts and daily backups. What changed in 0.1.2: the factory pauses before the Claude
+usage limit instead of failing work, and resumes by itself after the reset. Version 0.1.1 added a
+per-project cap on parallel work (see [Running it](docs/running-it.md#parallel-work)). Container
+isolation works with Docker or Podman on Linux and Windows. macOS isn't supported in container
+mode. Known limits are listed in [Results](docs/results.md#known-limits).
 
 ## Documentation
 

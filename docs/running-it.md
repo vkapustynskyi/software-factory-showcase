@@ -80,6 +80,9 @@ Every agent run is recorded with its tokens, cost and duration. From those recor
   how often each item needed a person (answers, approvals, change requests, merges), and
   efficiency: shipped work per $100 of agent and people cost, with the people-cost assumptions set
   in the config.
+  The report also lists what is waiting on you, every shipped item with its touches, cost, review
+  wait and judge scores, the agent time per stage, and every stop and failed run with its reason.
+  See [Results](results.md#one-week-on-four-projects) for one week of it.
 - **Judges:** small LLM judges score each handed-off PR. `task-compliance` judges the change
   against the request, or against the approved spec when there is one. `review-quality` judges the
   review agent's work.
