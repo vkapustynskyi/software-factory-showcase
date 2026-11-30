@@ -152,18 +152,13 @@ reviews vary between runs.
 
 ## Known limits
 
-What version 0.1.2 doesn't do yet:
+What version 0.1.3 doesn't do yet:
 
 - Verify runs the project's tests, but not the spec's own validation commands.
-- Sending CI failures back to the implement agent is built and tested, but not yet proven on a live
-  failure.
 - There is no web UI. Work is seen through GitHub and the command line.
-- The review-quality judge scores a review against the final diff, not the commit it reviewed.
-- Commit messages written by agents can still close the wrong issue on merge (PR text is already
-  guarded).
-- A `sf sync` run by hand can remove a worktree under a running work unit.
-- A factory restart during an agent run marks that run failed; the item is retried by hand.
-- A change request made at the spec stage makes the factory post "nothing to revise" after the code
-  is handed off on the same PR.
+- A commit message written by an agent can still close another issue when the PR is merged with
+  its commits. The PR body names such a commit, so squash-merge with the PR description.
+- A factory restart during an agent run marks that run failed; the item is retried by hand. Items
+  between runs resume by themselves.
 - The factory is meant for private repositories: it doesn't yet filter comments by collaborator or
   cap total spend (see [Safety](safety.md#known-limits)).

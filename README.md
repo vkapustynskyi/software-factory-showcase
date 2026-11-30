@@ -1,28 +1,64 @@
 # Software Factory
 
-A small software factory that takes a GitHub issue to a pull request that is ready for a human to
-review. AI agents (Claude Code, run headless) do the work: triage, spec, implement, review, test.
+A self-hosted software factory that takes a GitHub issue to a pull request that is ready for a human
+to review. AI agents (Claude Code, run headless) do the work: triage, spec, implement, review, test.
 A plain Python program decides what happens next. A person decides what gets built and merges every
-change.
+change. It runs as one service on your own machine or server, with one config file and a local
+database, and needs no cloud service of its own.
 
 This repository is a showcase: documentation and real examples. The factory's source code isn't
 published.
 
 ```mermaid
 flowchart LR
-    I[Issue labelled sf:ready] --> T[Triage]
-    T -->|small and safe| IM[Implement]
-    T -->|needs decisions| S[Spec PR]
-    S -->|human approves| IM
-    T -->|unclear| Q[Questions on the issue]
-    Q -->|human answers| T
-    IM --> R[Review agent]
-    R --> V[Tests, run by the factory]
-    V --> CI[Draft PR, CI]
-    CI -->|green| H[Ready for review]
-    H -->|request changes| IM
-    H -->|human merges| D[Done]
+    classDef you fill:#fde68a,stroke:#b45309,color:#1f2937
+    classDef agent fill:#c7d2fe,stroke:#4338ca,color:#1f2937
+    classDef code fill:#e5e7eb,stroke:#4b5563,color:#1f2937
+
+    I([You label an issue sf:ready]):::you --> T(Triage):::agent
+    T -->|small and safe| IM(Implement):::agent
+    T -->|needs decisions| S(Spec):::agent
+    S --> SA([You approve the spec PR]):::you
+    SA --> IM
+    T -->|unclear| Q([You answer questions]):::you
+    Q --> T
+    IM --> R(Review):::agent
+    R --> V[Tests, run by the factory]:::code
+    V --> CI[Draft PR, CI]:::code
+    CI -->|green| H[Ready for review]:::code
+    H --> HR([You review]):::you
+    HR -->|request changes| IM
+    HR -->|merge| D[Done]:::code
 ```
+
+Yellow is you, blue is an agent, grey is the factory's own code. Every yellow step is a decision
+the factory can't make for you.
+
+```mermaid
+flowchart LR
+    classDef you fill:#fde68a,stroke:#b45309,color:#1f2937
+    classDef agent fill:#c7d2fe,stroke:#4338ca,color:#1f2937
+    classDef code fill:#e5e7eb,stroke:#4b5563,color:#1f2937
+
+    You([You]):::you -->|issues, answers,<br/>reviews, merges| GH[(GitHub)]:::code
+    GH <-->|bot account| F
+    subgraph Host[Your machine or server]
+        F[Factory service<br/>routing, guards, tests, PRs]:::code
+        DB[(Work items,<br/>runs, costs)]:::code
+        C(Throwaway container:<br/>agent on a private clone):::agent
+        HC[Health check]:::code
+        F --- DB
+        F -->|one brief per stage| C
+        C -->|result, commits| F
+        HC -.->|watches| F
+    end
+    C -.-> CL(Claude):::agent
+    style Host fill:none,stroke:#9ca3af,stroke-dasharray:4 4
+```
+
+Only the factory talks to GitHub, as a bot account. Agents get a brief and a private clone in a
+container, with no GitHub token, and hand back a structured result and commits that the factory
+checks before it pushes anything.
 
 ## What it does
 
@@ -91,12 +127,14 @@ More in [Results](docs/results.md).
 
 ## Status
 
-Version 0.1.2. It runs unattended as a service on Linux (systemd) and Windows (Task Scheduler),
-with health alerts and daily backups. What changed in 0.1.2: the factory pauses before the Claude
-usage limit instead of failing work, and resumes by itself after the reset. Version 0.1.1 added a
-per-project cap on parallel work (see [Running it](docs/running-it.md#parallel-work)). Container
-isolation works with Docker or Podman on Linux and Windows. macOS isn't supported in container
-mode. Known limits are listed in [Results](docs/results.md#known-limits).
+Version 0.1.3. It runs unattended as a service on Linux (systemd) and Windows (Task Scheduler),
+with health alerts and daily backups. What changed in 0.1.3: the factory cleans up after finished
+work (worktrees, branches, old logs, sandboxes, unused images and build cache), and a round of fixes
+for items stuck after a restart or a GitHub error, change requests, the judges, and Windows hosts.
+Version 0.1.2 made it pause before the Claude usage limit and resume after the reset, and 0.1.1
+added a per-project cap on parallel work (see [Running it](docs/running-it.md#parallel-work)).
+Container isolation works with Docker or Podman on Linux and Windows. macOS isn't supported in
+container mode. Known limits are listed in [Results](docs/results.md#known-limits).
 
 ## Documentation
 
@@ -104,8 +142,8 @@ mode. Known limits are listed in [Results](docs/results.md#known-limits).
   and the improvement loop.
 - [Examples](docs/examples.md): real output from a demo project.
 - [Safety](docs/safety.md): guardrails and container isolation.
-- [Running it](docs/running-it.md): parallel work, running unattended, health, backups and
-  measuring.
+- [Running it](docs/running-it.md): parallel work, running unattended, health, backups, cleanup
+  and measuring.
 - [Results](docs/results.md): what was measured, and the known limits.
 
 ## Built with

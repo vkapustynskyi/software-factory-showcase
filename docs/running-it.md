@@ -17,6 +17,7 @@ The factory is a command-line tool, `sf`. The ones used most:
 | `sf improve <project>` | Learn from corrections and propose lessons |
 | `sf health` | Check the running service |
 | `sf backup`, `sf restore` | Snapshot the factory's data; restore it |
+| `sf gc` | Clean up after finished work now (the poller also does it daily) |
 
 Configuration is one YAML file: the projects (repository, local clone, base branch, reviewers,
 container image), the bot account, limits, and measuring assumptions.
@@ -71,6 +72,15 @@ The poller writes a daily snapshot of the factory's data: the database (copied c
 it runs), run records, pack drafts, lessons, reports and packs. It keeps the last N. Credentials,
 the Claude login and git worktrees are never included. `sf restore` checks a snapshot thoroughly
 before changing anything, and recreates the git worktrees of items in progress from the remote.
+
+## Cleanup
+
+Finished work leaves things behind: git worktrees, branches, run logs, sandboxes, container images
+and build cache. Once a day the poller removes what belongs to merged or closed items: their
+worktrees and branches (local and remote), old run logs, leftover sandboxes, images no project uses
+any more, and old build cache. Open items that have sat idle are listed as stale, not removed.
+Settings say what goes and after how long, and `sf gc` runs the same pass by hand, with a dry run
+to see what it would remove.
 
 ## Measuring
 

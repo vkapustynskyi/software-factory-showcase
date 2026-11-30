@@ -1,38 +1,79 @@
 # How it works
 
-The factory is a deterministic Python program, the *foreman*, that moves each request through fixed
-stages. In each stage it starts one AI agent with a written brief and a narrow set of tools. The
-agent does the thinking and returns a structured result. The foreman decides what happens next, in
-code. Agents never push, never open PRs, never merge, and never decide routing. GitHub is where
-people see and steer the work: issue comments, labels and pull requests.
+The factory is a deterministic Python program that moves each request through fixed stages. In each
+stage it starts one AI agent with a written brief and a narrow set of tools. The agent does the
+thinking and returns a structured result. The factory decides what happens next, in code. Agents
+never push, never open PRs, never merge, and never decide routing. GitHub is where people see and
+steer the work: issue comments, labels and pull requests.
 
 ```mermaid
 flowchart LR
-    I[Issue with sf:ready] --> FM{Foreman}
+    classDef you fill:#fde68a,stroke:#b45309,color:#1f2937
+    classDef agent fill:#c7d2fe,stroke:#4338ca,color:#1f2937
+    classDef code fill:#e5e7eb,stroke:#4b5563,color:#1f2937
+
+    I([You label an issue sf:ready]):::you --> FM(Foreman):::agent
     FM -->|trivial| IM
-    FM -->|when in doubt| T[Triage]
-    T -->|needs info| Q[Questions on the issue]
-    Q -->|human replies| T
-    T -->|needs a spec| S[Spec]
-    S -->|questions| SQ[Human answers]
+    FM -->|when in doubt| T(Triage):::agent
+    T -->|needs info| Q([You answer questions]):::you
+    Q --> T
+    T -->|needs a spec| S(Spec):::agent
+    S -->|questions| SQ([You answer]):::you
     SQ --> S
-    S --> SP[Spec PR]
-    SP -->|human approves| IM
-    T -->|small and safe| IM[Implement]
-    T -->|automatable, held| G[Waits for sf:go]
-    G -->|human adds sf:go| IM
-    T -->|park| P[Parked]
-    IM --> R[Review agent]
-    R -->|fixes| IM2[Implement fixes]
+    S --> SP[Spec PR]:::code
+    SP --> SA([You approve the spec]):::you
+    SA --> IM
+    T -->|small and safe| IM(Implement):::agent
+    T -->|automatable, held| G([You add sf:go]):::you
+    G --> IM
+    T -->|park| P[Parked]:::code
+    IM --> R(Review):::agent
+    R -->|clear findings| IM2(Implement fixes):::agent
     IM2 --> V
-    R --> V[Local tests]
-    V --> D[Draft PR, wait for CI]
-    D -->|CI fails| F[Implement fixes]
+    R --> V[Tests, run by the factory]:::code
+    V --> D[Draft PR, wait for CI]:::code
+    D -->|CI fails| F(Implement fixes):::agent
     F --> V
-    D -->|CI green| H[Hand-off: PR ready for review]
-    H -->|Request changes| RV[Revise]
+    D -->|CI green| H[Hand-off: PR ready for review]:::code
+    H --> HR([You review]):::you
+    HR -->|Request changes| RV(Revise):::agent
     RV --> V
-    H -->|human merges| DONE[Done, issue closed]
+    HR -->|merge| DONE[Done, issue closed]:::code
+```
+
+Yellow is you, blue is an agent, grey is the factory's own code. Every arrow is decided by code: an
+agent's result is an input to the routing, never the routing itself.
+
+The same flow for one feature, by who does what. Only the factory touches GitHub:
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant GH as GitHub
+    participant F as Factory (code)
+    participant A as Agents (in containers)
+    You->>GH: Label the issue sf:ready
+    F->>GH: Poll, pick it up
+    F->>A: Triage brief
+    A-->>F: Outcome: needs a spec
+    F->>GH: Triage comment and labels
+    F->>A: Spec brief
+    A-->>F: Questions, with options and a recommendation
+    F->>GH: Post the questions
+    You->>GH: Answer
+    F->>A: The answers
+    A-->>F: Spec files
+    F->>GH: Push, open the spec PR
+    You->>GH: Approve the spec
+    F->>A: Implement brief
+    A-->>F: Commits and tests
+    F->>A: Review brief
+    A-->>F: Findings
+    F->>F: Guard the paths, run the tests
+    F->>GH: Push the code to the same PR, a draft until CI
+    GH-->>F: CI green
+    F->>GH: Ready for review, hand-off comment
+    You->>GH: Merge
 ```
 
 ## 1. Intake and the foreman
